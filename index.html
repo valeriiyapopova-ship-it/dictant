@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Пропись — Словарный диктант</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe Print', 'Comic Sans MS', cursive, sans-serif;
+            /* Фон в виде школьной парты */
+            background-color: #f3d299;
+            background-image: radial-gradient(#e5b869 1px, transparent 1px);
+            background-size: 20px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            color: #1e3a8a;
+        }
+        /* Лист тетради в линейку и косую линию */
+        .notebook-page {
+            position: relative;
+            background-color: #ffffff;
+            background-image: 
+                /* Частая косая линия под углом 65 градусов */
+                repeating-linear-gradient(
+                    115deg,
+                    transparent 0px,
+                    transparent 22px,
+                    rgba(147, 197, 253, 0.55) 22px,
+                    rgba(147, 197, 253, 0.55) 23.5px
+                ),
+                /* Двойная рабочая строка (узкая + широкая) */
+                repeating-linear-gradient(
+                    180deg,
+                    transparent 0px,
+                    transparent 18px,
+                    #60a5fa 18px,
+                    #60a5fa 19.5px,
+                    transparent 19.5px,
+                    transparent 32px,
+                    #60a5fa 32px,
+                    #60a5fa 33.5px
+                );
+            width: 400px;
+            padding: 35px 30px 35px 52px;
+            border-radius: 8px 20px 20px 8px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2), -8px 0 0 #2563eb;
+            text-align: center;
+            border: 2px solid #cbd5e1;
+        }
+        /* Красная линия полей слева */
+        .notebook-page::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 38px;
+            width: 2px;
+            background-color: #f87171;
+        }
+        .sticker-top {
+            position: absolute;
+            top: -18px;
+            right: -12px;
+            font-size: 38px;
+            transform: rotate(15deg);
+        }
+        .date-line {
+            text-align: right;
+            font-size: 14px;
+            color: #475569;
+            margin-bottom: 10px;
+            text-decoration: underline;
+        }
+        h2 {
+            font-size: 23px;
+            color: #1d4ed8;
+            margin-bottom: 6px;
+        }
+        p.subtitle {
+            font-size: 14px;
+            color: #334155;
+            margin-bottom: 18px;
+        }
+        /* Слово синей ручкой с легким наклоном как в прописи */
+        .word {
+            font-size: 40px;
+            font-weight: bold;
+            font-style: italic;
+            letter-spacing: 4px;
+            margin: 15px 0 20px;
+            color: #1e40af;
+            background: rgba(255, 255, 255, 0.88);
+            padding: 10px;
+            border: 2px dashed #60a5fa;
+            border-radius: 12px;
+        }
+        input {
+            font-family: 'Segoe Print', 'Comic Sans MS', cursive, sans-serif;
+            font-style: italic;
+            font-size: 30px;
+            font-weight: bold;
+            width: 65px;
+            height: 65px;
+            text-align: center;
+            border: 3px solid #3b82f6;
+            border-radius: 12px;
+            outline: none;
+            color: #1d4ed8;
+            background-color: #eff6ff;
+        }
+        input:focus {
+            background-color: #fef08a;
+            border-color: #f59e0b;
+            transform: scale(1.08);
+        }
+        button {
+            font-family: 'Segoe Print', 'Comic Sans MS', cursive, sans-serif;
+            display: block;
+            width: 100%;
+            margin-top: 22px;
+            padding
+
+
+: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            background-color: #22c55e;
+            color: white;
+            border: 3px solid #16a34a;
+            border-radius: 14px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #15803d;
+        }
+        button:hover {
+            background-color: #16a34a;
+        }
+        button:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #15803d;
+        }
+        .result {
+            margin-top: 16px;
+            font-weight: bold;
+            font-size: 17px;
+            min-height: 26px;
+            background: rgba(255, 255, 255, 0.75);
+            border-radius: 8px;
+        }
+        /* Красная оценка учителя в кружочке */
+        .grade {
+            display: inline-block;
+            font-size: 46px;
+            font-weight: bold;
+            color: #dc2626;
+            border: 4px solid #dc2626;
+            border-radius: 50%;
+            width: 75px;
+            height: 75px;
+            line-height: 66px;
+            margin: 15px auto;
+            transform: rotate(-10deg);
+            background: rgba(255, 255, 255, 0.9);
+        }
+    </style>
+</head>
+<body>
+
+<div class="notebook-page">
+    <div class="sticker-top">✒️</div>
+    <div class="date-line">Классная работа</div>
+    <h2>Словарный диктант</h2>
+    <p class="subtitle">Вставь пропущенную букву:</p>
+    <div class="word" id="word-display">к_рова</div>
+    <input type="text" id="letter-input" maxlength="1" autofocus>
+    <button onclick="checkAnswer()">Проверить ✔️</button>
+    <div class="result" id="result-text"></div>
+</div>
+
+<script>
+    const words = [
+        { task: "к_рова", answer: "о", full: "корова" },
+        { task: "с_бака", answer: "о", full: "собака" },
+        { task: "м_дведь", answer: "е", full: "медведь" },
+        { task: "з_яц", answer: "я", full: "заяц" },
+        { task: "л_сица", answer: "и", full: "лисица" }
+    ];
+
+    let currentIndex = 0;
+    let score = 0;
+
+    const inputField = document.getElementById("letter-input");
+
+    inputField.addEventListener("keypress", function(event) {
+        if (event.key === "Enter") {
+            checkAnswer();
+        }
+    });
+
+    function checkAnswer() {
+        const resultText = document.getElementById("result-text");
+        const userLetter = inputField.value.trim().toLowerCase();
+
+        if (!userLetter) return;
+
+        const currentWord = words[currentIndex];
+
+        if (userLetter === currentWord.answer) {
+            resultText.style.color = "#16a34a";
+            resultText.textContent = "🌟 Умница! Правильно!";
+            score++;
+        } else {
+            resultText.style.color = "#dc2626";
+            resultText.textContent = "🖍️ Ошибка! Пишется: " + currentWord.full;
+        }
+
+        currentIndex++;
+        inputField.value = "";
+
+        setTimeout(() => {
+            resultText.textContent = "";
+            if (currentIndex < words.length) {
+                document.getElementById("word-display").textContent = words[currentIndex].task;
+                inputField.focus();
+            } else {
+                let grade = 2;
+                if (score === 5) grade = 5;
+                else if (score === 4) grade = 4;
+                else if (score === 3) grade = 3;
+
+                document.querySelector(".notebook-page").innerHTML = 
+                    `<div class="sticker-top">🏆</div>
+                     <h2>Диктант окончен!</h2>
+                     <p class="subtitle" style="font-size: 17px;">Верных ответов: <b>${score} из ${words.length}</b></p>
+                     <p>Твоя оценка:</p>
+                     <div class="grade">${grade}</div>
+                     <button onclick="location.reload()">Решить еще раз 🔄</button>`;
+            }
+        }, 1200);
+    }
+</script>
+
+</body>
+</html>
