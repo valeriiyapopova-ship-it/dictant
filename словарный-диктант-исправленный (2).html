@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Словарный диктант — 2 класс</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Nunito:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #fceabb 0%, #f8b500 100%);
+      font-family: 'Caveat', cursive;
+      padding: 16px;
+      transition: background 0.6s ease;
+      position: relative;
+      overflow-x: hidden;
+    }
+    #theme-decor {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .notebook {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 440px;
+      background-color: #ffffff;
+      border-radius: 6px 16px 16px 6px;
+      border-left: 14px solid #1e62d0;
+      box-shadow: 0 12px 30px rgba(27, 59, 130, 0.18);
+      padding: 22px 22px 28px 62px;
+      overflow: hidden;
+      background-image: 
+        repeating-linear-gradient(to bottom, transparent 0px, transparent 31px, #a3c6e8 32px),
+        repeating-linear-gradient(112deg, transparent 0px, transparent 26px, rgba(163, 198, 232, 0.45) 27px);
+      background-position: 0 18px;
+    }
+    .notebook::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 46px;
+      width: 2px;
+      background-color: #f06262;
+    }
+    .top-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+      font-family: 'Nunito', sans-serif;
+    }
+    .student-box {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid #a3c6e8;
+      border-radius: 10px;
+      padding: 6px 12px;
+    }
+    .student-label { font-size: 12px; font-weight: 700; color: #5c7699; }
+    #student-name {
+      width: 100%;
+      border: none;
+      border-bottom: 1.5px dashed #689cd2;
+      background: transparent;
+      font-family: 'Caveat', cursive;
+      font-size: 24px;
+      font-weight: 700;
+      color: #1b3b82;
+      outline: none;
+      padding: 0 2px;
+    }
+    #week-select,
+    #mode-select {
+      width: 100%;
+      padding: 8px 12px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: #1b3b82;
+      background-color: rgba(255, 255, 255, 0.92);
+      border: 2px solid #a3c6e8;
+      border-radius: 10px;
+      cursor: pointer;
+      outline: none;
+    }
+    .trophy-shelf {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1.5px solid #c5dcf2;
+      border-radius: 10px;
+      padding: 6px 8px;
+    }
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: #5c7699;
+      font-weight: 600;
+    }
+    .header { text-align: center; margin-bottom: 14px; }
+    .classwork { text-align: right; font-size: 22px; color: #1b3b82; margin-bottom: 2px; }
+    h1 { font-size: 38px; color: #1b3b82; line-height: 1.1; }
+    .subtitle { font-size: 24px; color: #34495e; margin-top: 2px; }
+    .word-box {
+      background: rgba(255, 255, 255, 0.88);
+      border: 2px dashed #7aa7d9;
+      border-radius: 14px;
+      padding: 14px 10px;
+      text-align: center;
+      margin: 12px 0;
+    }
+    #word-display {
+      font-size: 52px;
+      font-weight: 700;
+      color: #1b3b82;
+      letter-spacing: 2px;
+      line-height: 1.2;
+      transition: color 0.2s ease;
+    }
+    .input-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 12px 0;
+    }
+    #letter-input {
+      width: 68px;
+      height: 68px;
+      font-family: 'Caveat', cursive;
+      font-size: 46px;
+font-weight: 700;
+      text-align: center;
+      color: #1b3b82;
+      background-color: #fffef7;
+      border: 3px solid #689cd2;
+      border-radius: 14px;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.06);
+      outline: none;
+    }
+    #letter-input:focus { border-color: #1e62d0; transform: scale(1.05); }
+    #feedback {
+      min-height: 28px;
+      margin-top: 8px;
+      font-size: 25px;
+      font-weight: 700;
+      color: #d32f2f;
+      text-align: center;
+    }
+    #check-btn {
+      width: 100%;
+      padding: 13px 20px;
+      margin-top: 6px;
+      font-family: 'Caveat', cursive;
+      font-size: 30px;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(180deg, #3cb371 0%, #2e8b57 100%);
+      border: none;
+      border-radius: 14px;
+      box-shadow: 0 5px 0 #1f633d;
+      cursor: pointer;
+    }
+    #check-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #1f633d; }
+    #print-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 8px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: #4a6b94;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1.5px solid #b5cfe8;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    #print-btn:hover { background: #ffffff; color: #1b3b82; }
+    .grade-stamp {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 64px;
+      height: 64px;
+      border: 4px solid #d32f2f;
+      border-radius: 50%;
+      color: #d32f2f;
+      font-size: 48px;
+      transform: rotate(-8deg);
+    }
+    #print-sheet { display: none; }
+    @media print {
+      body { background: #ffffff !important; padding: 0; display: block; }
+      .notebook, #theme-decor { display: none !important; }
+      #print-sheet {
+        display: block;
+        width: 100%;
+        max-width: 160mm;
+        margin: 10mm auto;
+        padding: 8mm 10mm;
+        border: 2px dashed #555;
+        border-radius: 8px;
+        font-family: 'Nunito', sans-serif;
+        color: #000;
+      }
+      .print-header {
+        display: flex;
+        justify-content: space-between;
+        border-bottom: 1.5px solid #000;
+        padding-bottom: 6px;
+        margin-bottom: 12px;
+        font-size: 14px;
+      }
+      .print-title { font-size: 20px; font-weight: 700; text-align: center; margin-bottom: 4px; }
+      .print-subtitle { font-size: 14px; text-align: center; color: #333; margin-bottom: 16px; }
+      .print-words {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px 24px;
+        font-size: 22px;
+        font-weight: 700;
+        margin-bottom: 20px;
+      }
+      .print-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px solid #999;
+        padding-top: 10px;
+        font-size: 14px;
+      }
+      .print-gap {
+        display: inline-block;
+        width: 0.95em;
+        height: 1em;
+        border-bottom: 2.5px solid #000;
+      }
+      .grade-box {
+        width: 36px;
+        height: 36px;
+        border: 2px solid #000;
+        display: inline-block;
+        vertical-align: middle;
+        margin-left: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="theme-decor"></div>
+
+  <div class="notebook">
+    <div class="top-bar">
+      <div class="student-box">
+        <span class="student-label">✍️ Тетрадь ученика(цы) 2 класса:</span>
+        <input type="text" id="student-name" placeholder="Впиши имя и фамилию...">
+      </div>
+
+      <select id="mode-select">
+        <option value="week">🏋️ Тренировка: по неделям</option>
+        <option value="control">📝 Контрольная работа</option>
+        <option value="exam">🎓 Экзамен</option>
+      </select>
+
+      <select id="week-select">
+        <option value="0">Неделя 1: Месяцы</option>
+        <option value="1">Неделя 2: Время и погода</option>
+        <option value="2">Неделя 3: Природа и растения</option>
+        <option value="3">Неделя 4: Животные и птицы</option>
+        <option value="4">Неделя 5: Овощи, фрукты и еда</option>
+        <option value="5">Неделя 6: Одежда, мебель и посуда</option>
+        <option value="6">Неделя 7: Город, страна и дорога</option>
+        <option value="7">Неделя 8: Предметы и творчество</option>
+        <option value="8">Неделя 9: Люди и вежливые слова</option>
+        <option value="9">Неделя 10: Учёба и действия</option>
+        <option value="10">Бонус: Признаки и наречия</option>
+      </select>
+
+      <div class="trophy-shelf" id="trophy-shelf"></div>
+
+      <div class="meta-row">
+        <span>2 класс </span>
+        <span id="progress">Слово 1 из 7</span>
+      </div>
+    </div>
+
+    <div class="header">
+      <div class="classwork">Классная работа</div>
+      <h1>Словарный диктант</h1>
+      <div class="subtitle">Вставь пропущенную букву:</div>
+    </div>
+
+    <div class="word-box">
+      <div id="word-display">с_нтябрь</div>
+    </div>
+
+    <div class="input-area">
+      <input type="text" id="letter-input" maxlength="1" autocomplete="off" placeholder="?">
+      <div id="feedback"></div>
+    </div>
+
+    <button id="check-btn">Проверить ✔</button>
+    <button id="print-btn">🖨 Распечатать карточку на неделю</button>
+  </div>
+
+  <div id="print-sheet">
+    <div class="print-header">
+      <span id="print-student">Ученик 2 класса: ______________________</span>
+      <span>Дата: ______________</span>
+    </div>
+    <div class="print-title" id="print-week-title">Словарный диктант</div>
+    <div class="print-subtitle">Вставь пропущенные буквы, поставь ударение и подчеркни орфограммы:</div>
+    <div class="print-words" id="print-words-list"></div>
+    <div class="print-footer">
+      <span>2 класс • Программа «Школа России»</span>
+      <span>Оценка: <span class="grade-box"></span></span>
+    </div>
+  </div>
+
+  <script>
+const weeksData = [
+      [
+        { display: "с_нтябрь", answer: "е", full: "сентябрь" },
+        { display: "_ктябрь", answer: "о", full: "октябрь" },
+        { display: "н_ябрь", answer: "о", full: "ноябрь" },
+
+{ display: "д_кабрь", answer: "е", full: "декабрь" },
+{ display: "_нварь", answer: "я", full: "январь" },
+{ display: "ф_враль", answer: "е", full: "февраль" },
+{ display: "_прель", answer: "а", full: "апрель" }
+],
+[
+{ display: "су_бота", answer: "б", full: "суббота" },
+{ display: "мес_ц", answer: "я", full: "месяц" },
+{ display: "вет_р", answer: "е", full: "ветер" },
+{ display: "в_терок", answer: "е", full: "ветерок" },
+{ display: "м_роз", answer: "о", full: "мороз" },
+{ display: "м_тель", answer: "е", full: "метель" },
+{ display: "обл_ко", answer: "а", full: "облако" }
+],
+[
+{ display: "б_рёза", answer: "е", full: "берёза" },
+{ display: "_сина", answer: "о", full: "осина" },
+{ display: "ябл_ня", answer: "о", full: "яблоня" },
+{ display: "з_мляника", answer: "е", full: "земляника" },
+{ display: "м_лина", answer: "а", full: "малина" },
+{ display: "яг_да", answer: "о", full: "ягода" },
+{ display: "щ_вель", answer: "а", full: "щавель" }
+],
+[
+{ display: "л_гушка", answer: "я", full: "лягушка" },
+{ display: "сн_гирь", answer: "е", full: "снегирь" },
+{ display: "_безьяна", answer: "о", full: "обезьяна" },
+{ display: "к_рова", answer: "о", full: "корова" },
+{ display: "с_бака", answer: "о", full: "собака" },
+{ display: "в_рона", answer: "о", full: "ворона" },
+{ display: "з_яц", answer: "а", full: "заяц" }
+],
+[
+{ display: "к_пуста", answer: "а", full: "капуста" },
+{ display: "м_рковь", answer: "о", full: "морковь" },
+{ display: "ябл_ко", answer: "о", full: "яблоко" },
+{ display: "ур_жай", answer: "о", full: "урожай" },
+{ display: "сах_р", answer: "а", full: "сахар" },
+{ display: "_бед", answer: "о", full: "обед" },
+{ display: "м_локо", answer: "о", full: "молоко" }
+],
+[
+{ display: "_дежда", answer: "о", full: "одежда" },
+{ display: "п_льто", answer: "а", full: "пальто" },
+{ display: "пл_ток", answer: "а", full: "платок" },
+{ display: "с_пог", answer: "а", full: "сапог" },
+{ display: "к_ньки", answer: "о", full: "коньки" },
+{ display: "меб_ль", answer: "е", full: "мебель" },
+{ display: "п_суда", answer: "о", full: "посуда" }
+],
+[
+{ display: "Р_ссия", answer: "о", full: "Россия" },
+{ display: "род_на", answer: "и", full: "родина" },
+{ display: "гор_д", answer: "о", full: "город" },
+{ display: "ул_ца", answer: "и", full: "улица" },
+{ display: "д_рога", answer: "о", full: "дорога" },
+{ display: "м_газин", answer: "а", full: "магазин" },
+{ display:"м_тро", answer: "е", full: "метро" }
+],
+[
+{ display: "з_вод", answer: "а", full: "завод" },
+{ display: "т_релка", answer: "а", full: "тарелка" },
+{ display: "л_пата", answer: "о", full: "лопата" },
+{ display: "м_лоток", answer: "о", full: "молоток" },
+{ display: "т_пор", answer: "о", full: "топор" },
+{ display: "к_ртина", answer: "а", full: "картина" },
+{ display: "р_сунок", answer: "и", full: "рисунок" }
+],
+[
+{ display: "н_род", answer: "а", full: "народ" },
+{ display: "_тец", answer: "о", full: "отец" },
+{ display: "т_варищ", answer: "о", full: "товарищ" },
+{ display: "ф_милия", answer: "а", full: "фамилия" },
+{ display: "здра_ствуй", answer: "в", full: "здравствуй" },
+{ display: "изв_ни", answer: "и", full: "извини" },
+{ display: "д_ свидания", answer: "о", full: "до свидания" }
+],
+[
+{ display: "пр_щай", answer: "о", full: "прощай" },
+{ display: "р_совать", answer: "и", full: "рисовать" },
+{ display: "_лфавит", answer: "а", full: "алфавит" },
+{ display: "_нтонимы", answer: "а", full: "антонимы" },
+{ display: "с_нонимы", answer: "и", full: "синонимы" },
+{ display: "п_длежащее", answer: "о", full: "подлежащее" },
+{ display: "ск_зуемое", answer: "а", full: "сказуемое" }
+],
+[
+{ display: "быстр_", answer: "о", full: "быстро" },
+{ display: "скор_", answer: "о", full: "скоро" },
+{ display: "вдру_", answer: "г", full: "вдруг" },
+{ display: "ж_лтый", answer: "ё", full: "жёлтый" }
+]
+];
+const weekThemes = [
+{ icon: "🍂", name: "Знаток месяцев", bg: "linear-gradient(135deg, #fceabb 0%, #f8b500 100%)", decor: ["🍂", "🍁", "📅", "❄️", "🌸", "☀️"] },
+{ icon: "❄️", name: "Повелитель погоды", bg: "linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%)", decor: ["❄️", "🌬️", "☁️", "⛄", "🌨️", "🌤️"] },
+{ icon: "🌿", name: "Юный натуралист", bg: "linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%)", decor: ["🌿", "🌳", "🍓", "🌱", "🍃", "🌼"] },
+{ icon: "🦊", name: "Друг животных", bg: "linear-gradient(135deg, #ffedd5 0%, #fed7aa 100%)", decor: ["🦊", "🐸", "🐦", "🐮", "🐶", "🐰"] },
+{ icon: "🍎", name: "Мастер урожая", bg: "linear-gradient(135deg, #fee2e2 0%, #fecaca 100%)", decor: ["🍎", "🥕", "🥬", "🥛", "🌾", "🍽️"] },
+{ icon: "🧣", name: "Хранитель уюта", bg: "linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%)", decor: ["🧣", "🧥", "👢", "⛸️", "🛋️", "🫖"] },
+{ icon: "🏙️", name: "Путешественник", bg: "linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%)", decor: ["🏙️", "🛣️", "🚇", "🏪", "🏠", "🧭"] },
+{ icon: "🎨", name: "Мастер на все руки", bg: "linear-gradient(135deg, #fef9c3 0%, #fef08a 100%)", decor: ["🎨", "🔨", "🖌️", "🖼️", "🛠️", "✏️"] },
+{ icon: "🤝", name: "Магистр вежливости", bg: "linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%)", decor: ["🤝", "👋", "💐", "😊", "💌", "✨"] },
+{ icon: "🎓", name: "Отличник учёбы", bg: "linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%)", decor: ["🎓", "📚", "🔤", "✍️", "📐", "💡"] },
+{ icon: "🏆", name: "Супер-чемпион", bg: "linear-gradient(135deg, #fef08a 0%, #fde047 100%)", decor: ["🏆", "⭐", "🚀", "🥇", "⚡", "🎉"] }
+];
+const praisePhrases = [
+"Блестяще",
+"Ни одной ошибки! Супер",
+"Идеально! Настоящий знаток",
+"Великолепно! Так держать"
+];
+const weekTitles = [
+  "Месяцы", "Время и погода", "Природа и растения", "Животные и птицы",
+  "Овощи, фрукты и еда", "Одежда, мебель и посуда", "Город, страна и дорога",
+  "Предметы и творчество", "Люди и вежливые слова", "Учёба и действия", "Признаки и наречия"
+];
+const controlGroups = [
+  { title: "1-я четверть (недели 1–4)", weeks: [0, 1, 2, 3] },
+  { title: "2-я четверть (недели 5–8)", weeks: [4, 5, 6, 7] },
+  { title: "3-я четверть (недели 9–11)", weeks: [8, 9, 10] }
+];
+const CONTROL_COUNT = 12;
+const EXAM_COUNT = 20;
+
+let queue = [];
+let sessionWords = [];
+let totalWords = 0;
+let mistakes = 0;
+let isWaitingNext = false;
+let mode = "week";
+let strictMode = false;
+
+const studentInput = document.getElementById("student-name");
+const modeSelect = document.getElementById("mode-select");
+const weekSelect = document.getElementById("week-select");
+const trophyShelf = document.getElementById("trophy-shelf");
+const progressEl = document.getElementById("progress");
+const wordEl = document.getElementById("word-display");
+const inputEl = document.getElementById("letter-input");
+const feedbackEl = document.getElementById("feedback");
+const btnEl = document.getElementById("check-btn");
+const printBtn = document.getElementById("print-btn");
+const decorLayer = document.getElementById("theme-decor");
+const h1El = document.querySelector(".header h1");
+
+studentInput.value = localStorage.getItem("studentFullName") || "";
+studentInput.addEventListener("input", () => {
+  localStorage.setItem("studentFullName", studentInput.value.trim());
+});
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function applyWeekTheme(weekIndex) {
+  const theme = weekThemes[weekIndex] || weekThemes[0];
+  document.body.style.background = theme.bg;
+  decorLayer.innerHTML = "";
+  const positions = [
+    { top: "6%", left: "5%", rot: -15 },
+    { top: "10%", right: "6%", rot: 20 },
+    { top: "35%", left: "3%", rot: 12 },
+    { top: "38%", right: "4%", rot: -18 },
+    { top: "65%", left: "6%", rot: -10 },
+    { top: "68%", right: "5%", rot: 15 },
+    { bottom: "6%", left: "8%", rot: 25 },
+    { bottom: "8%", right: "7%", rot: -22 },
+    { top: "18%", left: "16%", rot: 8 },
+    { bottom: "16%", right: "15%", rot: -12 }
+  ];
+  positions.forEach((pos, i) => {
+    const item = document.createElement("div");
+    item.textContent = theme.decor[i % theme.decor.length];
+    item.style.position = "absolute";
+    item.style.fontSize = "clamp(36px, 5vw, 64px)";
+    item.style.opacity = "0.35";
+    item.style.userSelect = "none";
+    item.style.transform = `rotate(${pos.rot}deg);`
+    if (pos.top) item.style.top = pos.top;
+    if (pos.bottom) item.style.bottom = pos.bottom;
+    if (pos.left) item.style.left = pos.left;
+    if (pos.right) item.style.right = pos.right;
+    decorLayer.appendChild(item);
+  });
+}
+
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx;
+function playSound(type) {
+  if (!audioCtx) audioCtx = new AudioCtx();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  const now = audioCtx.currentTime;
+  if (type === "correct") {
+    [523.25, 659.25].forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now + i * 0.1);
+      gain.gain.setValueAtTime(0.15, now + i * 0.1);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.35);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + i * 0.1);
+      osc.stop(now + i * 0.1 + 0.35);
+    });
+  } else if (type === "wrong") {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(160, now);
+    osc.frequency.linearRampToValueAtTime(130, now + 0.3);
+    gain.gain.setValueAtTime(0.2, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.35);
+  } else if (type === "win") {
+    [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, now + i * 0.12);
+      gain.gain.setValueAtTime(0.18, now + i * 0.12);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.5);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + i * 0.12);
+      osc.stop(now + i * 0.12 + 0.5);
+    });
+  }
+}
+
+function rebuildWeekOptions() {
+  weekSelect.innerHTML = "";
+  if (mode === "week") {
+    weekSelect.style.display = "";
+    weekTitles.forEach((title, i) => {
+      const opt = document.createElement("option");
+      opt.value = i;
+      opt.textContent = `Неделя ${i + 1}: ${title}`;
+      weekSelect.appendChild(opt);
+    });
+  } else if (mode === "control") {
+    weekSelect.style.display = "";
+    controlGroups.forEach((g, i) => {
+      const opt = document.createElement("option");
+      opt.value = i;
+      opt.textContent = `Контрольная ${i + 1}: ${g.title}`;
+      weekSelect.appendChild(opt);
+    });
+  } else {
+    weekSelect.style.display = "none";
+  }
+  renderTrophies();
+}
+
+function renderTrophies() {
+  const completed = JSON.parse(localStorage.getItem("completedWeeks") || "[]");
+  trophyShelf.innerHTML = "";
+  if (mode === "week") {
+    weekThemes.forEach((reward, idx) => {
+      const isUnlocked = completed.includes(String(idx));
+      const badge = document.createElement("span");
+      badge.textContent = isUnlocked ? reward.icon : "⚪";
+      badge.title = isUnlocked ? `Получено: ${reward.name}` : `Закрыто: ${reward.name}`;
+      badge.style.fontSize = "18px";
+      badge.style.cursor = "help";
+      badge.style.filter = isUnlocked ? "none" : "opacity(0.35)";
+      trophyShelf.appendChild(badge);
+    });
+  } else {
+    const label = document.createElement("span");
+    label.textContent = mode === "control"
+      ? "📝 Режим контрольной: ошибки не повторяются"
+      : "🎓 Режим экзамена: без повторов, строже оценки";
+    label.style.fontSize = "14px";
+    label.style.fontFamily = "'Nunito', sans-serif";
+    label.style.fontWeight = "700";
+    label.style.color = "#5c7699";
+    trophyShelf.appendChild(label);
+  }
+  if (localStorage.getItem("examFive") === "true") {
+    const examBadge = document.createElement("span");
+    examBadge.textContent = "🎖";
+    examBadge.title = "Экзамен сдан на 5!";
+    examBadge.style.fontSize = "18px";
+    examBadge.style.cursor = "help";
+    trophyShelf.appendChild(examBadge);
+  }
+  if (mode === "week") {
+    Array.from(weekSelect.options).forEach((opt) => {
+      const clean = opt.textContent.replace(" ✅", "");
+      opt.textContent = completed.includes(opt.value) ? `${clean} ✅` : clean;
+    });
+  }
+}
+
+function saveWeekComplete(weekIndex) {
+  const completed = JSON.parse(localStorage.getItem("completedWeeks") || "[]");
+  if (!completed.includes(String(weekIndex))) {
+    completed.push(String(weekIndex));
+    localStorage.setItem("completedWeeks", JSON.stringify(completed));
+  }
+  renderTrophies();
+}
+
+function escapeHtml(s) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function printCard() {
+  const words = sessionWords.length ? sessionWords : weeksData[Number(weekSelect.value) || 0];
+  const studentName = studentInput.value.trim();
+  const printStudent = document.getElementById("print-student");
+  printStudent.textContent = studentName
+    ? `Ученик(ца) 2 класса: ${studentName}`
+    : "Ученик(ца) 2 класса: ______________________";
+  let title;
+  if (mode === "week") {
+    const opt = weekSelect.options[weekSelect.selectedIndex];
+    const weekTitle = opt ? opt.textContent.replace(" ✅", "") : "";
+    title = `Словарный диктант (${weekTitle})`;
+  } else if (mode === "control") {
+    title = `Контрольная работа: ${controlGroups[Number(weekSelect.value)].title}`;
+  } else {
+    title = "Экзамен по словарным словам";
+  }
+  document.getElementById("print-week-title").textContent = title;
+  const listContainer = document.getElementById("print-words-list");
+  listContainer.innerHTML = "";
+  words.forEach((item, index) => {
+    const div = document.createElement("div");
+    div.innerHTML = `${index + 1}. ${escapeHtml(item.display).replace("_", '<span class="print-gap"></span>')}`;
+    listContainer.appendChild(div);
+  });
+  window.print();
+}
+
+function startSession() {
+  if (mode === "week") {
+    applyWeekTheme(Number(weekSelect.value));
+    queue = shuffle(weeksData[Number(weekSelect.value)]);
+    strictMode = false;
+    h1El.textContent = "Словарный диктант";
+    printBtn.textContent = "🖨 Распечатать карточку на неделю";
+  } else if (mode === "control") {
+    applyWeekTheme(9);
+    const group = controlGroups[Number(weekSelect.value)];
+    queue = shuffle(group.weeks.flatMap((i) => weeksData[i])).slice(0, CONTROL_COUNT);
+    strictMode = true;
+    h1El.textContent = "Контрольная работа";
+    printBtn.textContent = "🖨 Распечатать контрольную";
+  } else {
+    applyWeekTheme(10);
+    queue = shuffle(weeksData.flat()).slice(0, EXAM_COUNT);
+    strictMode = true;
+    h1El.textContent = "Экзамен по словарным словам";
+    printBtn.textContent = "🖨 Распечатать экзаменационный лист";
+  }
+  sessionWords = [...queue];
+  totalWords = queue.length;
+  mistakes = 0;
+  inputEl.style.display = "inline-block";
+  btnEl.onclick = handleAction;
+  showWord();
+}
+
+function showWord() {
+  if (queue.length === 0) {
+    finishRound();
+    return;
+  }
+  isWaitingNext = false;
+  const current = queue[0];
+  const passed = totalWords - queue.length + 1;
+  progressEl.textContent = `Слово ${passed} из ${totalWords}`;
+  wordEl.innerHTML = current.display;
+  wordEl.style.color = "#1b3b82";
+  inputEl.value = "";
+  inputEl.disabled = false;
+  if (document.activeElement !== studentInput) {
+    inputEl.focus();
+  }
+  feedbackEl.style.color = "#d32f2f";
+  feedbackEl.textContent = "";
+  btnEl.textContent = "Проверить ✔";
+  btnEl.disabled = false;
+}
+
+function handleAction() {
+  if (isWaitingNext) {
+    showWord();
+    return;
+  }
+  if (btnEl.disabled) return;
+  const userLetter = inputEl.value.trim().toLowerCase();
+  if (!userLetter) return;
+  const current = queue[0];
+  if (userLetter === current.answer || (current.answer === "ё" && userLetter === "е")) {
+    playSound("correct");
+    wordEl.textContent = current.full;
+    wordEl.style.color = "#2e7d32";
+    btnEl.disabled = true;
+    queue.shift();
+    setTimeout(showWord, 750);
+  } else {
+    playSound("wrong");
+    mistakes++;
+    wordEl.textContent = current.full;
+    wordEl.style.color = "#d32f2f";
+    inputEl.disabled = true;
+    if (strictMode) {
+      feedbackEl.textContent = `Ошибка. Правильно: «${current.full}»`;
+      btnEl.disabled = true;
+      queue.shift();
+      setTimeout(showWord, 1600);
+    } else {
+      isWaitingNext = true;
+      feedbackEl.textContent = `Запомни: пишется «${current.full}»`;
+      btnEl.textContent = "Понятно, дальше ➔";
+      queue.push(queue.shift());
+    }
+  }
+}
+
+function finishRound() {
+  let grade;
+  if (strictMode) {
+    grade = mistakes === 0 ? 5 : mistakes <= 2 ? 4 : mistakes <= 4 ? 3 : 2;
+  } else {
+    grade = 5;
+    if (mistakes === 1 || mistakes === 2) grade = 4;
+    if (mistakes > 2) grade = 3;
+  }
+  const weekIdx = Number(weekSelect.value);
+  const themeIdx = mode === "week" ? weekIdx : mode === "control" ? 9 : 10;
+  const reward = weekThemes[themeIdx] || { icon: "⭐", name: "Молодец" };
+  const studentName = studentInput.value.trim();
+  const nameSuffix = studentName ? `, ${studentName}` : "";
+  const doneLabel = mode === "week" ? "Диктант окончен!" : mode === "control" ? "Контрольная окончена!" : "Экзамен окончен!";
+  progressEl.textContent = doneLabel;
+  inputEl.style.display = "none";
+  if (grade >= 4) {
+    playSound("win");
+    if (mode === "week") saveWeekComplete(weekIdx);
+    if (mode === "exam" && grade === 5) localStorage.setItem("examFive", "true");
+    const idx = Math.floor(Math.random() * praisePhrases.length);
+    const randomPraise = praisePhrases[idx];
+    wordEl.innerHTML =
+      `<div style="display:flex;align-items:center;justify-content:center;gap:14px;">` +
+      `<span class="grade-stamp">${grade}</span>` +
+      `<span style="font-size:52px;">${reward.icon}</span>` +
+      `</div>`;
+    feedbackEl.style.color = "#2e7d32";
+    feedbackEl.textContent = mistakes === 0
+      ? `${randomPraise}${nameSuffix}! 🌟 Награда: «${reward.name}»`
+      : `${mode === "week" ? "Хорошо" : "Сдано"}${nameSuffix}! Награда: «${reward.name}» (ошибок: ${mistakes})`;
+  } else {
+    wordEl.innerHTML = `<span class="grade-stamp">${grade}</span>`;
+    feedbackEl.style.color = "#d32f2f";
+    feedbackEl.textContent =
+      `Ошибок: ${mistakes}. ${mode === "week" ? "Попробуй ещё раз" : "Нужно выучить слова и переписать"}${nameSuffix}!`;
+  }
+  renderTrophies();
+  btnEl.textContent = "Пройти ещё раз ↻";
+  btnEl.onclick = () => {
+    feedbackEl.style.color = "#d32f2f";
+    startSession();
+  };
+}
+
+modeSelect.addEventListener("change", (e) => {
+  mode = e.target.value;
+  rebuildWeekOptions();
+  startSession();
+});
+weekSelect.addEventListener("change", () => startSession());
+printBtn.addEventListener("click", printCard);
+inputEl.addEventListener("keypress", (e) => {
+  if (e.key === "Enter") handleAction();
+});
+renderTrophies();
+rebuildWeekOptions();
+startSession();
+  </script>
+</body>
+</html>
